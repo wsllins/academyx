@@ -1,5 +1,5 @@
-import LegacyScreen from "../../_components/legacy-screen";
+import StudentRanking from "./ranking";
 
 export default function StudentRankingPage() {
-  return <LegacyScreen route="studentRanking" />;
+  return <StudentRanking />;
 }

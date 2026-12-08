@@ -1,5 +1,5 @@
-import LegacyScreen from "../../_components/legacy-screen";
+import StudentFocus from "./focus";
 
 export default function StudentFocusPage() {
-  return <LegacyScreen route="studentFocus" />;
+  return <StudentFocus />;
 }

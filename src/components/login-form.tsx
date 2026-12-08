@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { authenticate } from "../services/api-service.js";
@@ -29,6 +30,7 @@ const loginSchema = z.object({
 type LoginFormValues = z.infer<typeof loginSchema>;
 
 export default function LoginForm() {
+  const router = useRouter();
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [redirectTimer, setRedirectTimer] = useState<number | null>(null);
@@ -64,12 +66,13 @@ export default function LoginForm() {
       setCurrentUser(user, remember);
       setFeedback("Acesso confirmado. Redirecionando...");
       const timer = window.setTimeout(() => {
-        window.location.hash =
+        router.replace(
           user.role === "student"
             ? "/student/dashboard"
             : user.role === "teacher"
               ? "/teacher/dashboard"
-              : "/admin/dashboard";
+              : "/admin/dashboard",
+        );
       }, 500);
       setRedirectTimer(timer);
     } catch (error) {
