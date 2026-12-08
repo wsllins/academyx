@@ -1,6 +1,11 @@
 "use client";
 
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useState,
+  type ReactNode,
+  type SubmitEvent,
+} from "react";
 import { useRouter } from "next/navigation";
 import { ThemeToggle } from "../../components/header";
 import { authenticate } from "../../services/api-service.js";
@@ -74,7 +79,7 @@ export default function LoginForm() {
     setFeedback("");
   };
 
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (isSubmitting) return;
 
