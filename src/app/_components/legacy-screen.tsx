@@ -3,6 +3,8 @@
 import { createPortal } from "react-dom";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import LoginForm from "../../components/login-form";
+import renderLogin, { bindLoginInteractions } from "../../pages/login.js";
 import {
   renderStudentDisciplinePage,
   bindStudentDisciplinePage,
@@ -16,12 +18,17 @@ import renderStudentFocus, {
 import renderStudentRanking, {
   bindStudentRanking,
 } from "../../pages/student/ranking.js";
-import { StudentHeader, StudentSidebar } from "../../components/header";
+import {
+  StudentHeader,
+  StudentSidebar,
+  ThemeToggle,
+} from "../../components/header";
 import type { AuthenticatedUser } from "../../types/auth";
 import DisciplineGrid from "../student/discipline/discipline-grid";
 import { getCurrentUser } from "../../state/auth-state.js";
 
 type ScreenName =
+  | "login"
   | "studentDashboard"
   | "studentDiscipline"
   | "studentFocus"
@@ -29,11 +36,12 @@ type ScreenName =
 
 type ScreenDefinition = {
   render: () => string;
-  bind: (root: HTMLElement) => void;
+  bind: (root: HTMLElement) => void | (() => void) | HTMLElement;
   role?: AuthenticatedUser["role"];
 };
 
 const screens: Record<ScreenName, ScreenDefinition> = {
+  login: { render: renderLogin, bind: bindLoginInteractions },
   studentDashboard: {
     render: renderStudentDashboard,
     bind: bindStudentDashboard,
@@ -116,12 +124,16 @@ type PortalTargets = {
   sidebar: HTMLElement | null;
   header: HTMLElement | null;
   cards: HTMLElement | null;
+  loginForm: HTMLElement | null;
+  themeToggle: HTMLElement | null;
 };
 
 const emptyTargets: PortalTargets = {
   sidebar: null,
   header: null,
   cards: null,
+  loginForm: null,
+  themeToggle: null,
 };
 
 export default function LegacyScreen({
@@ -133,8 +145,14 @@ export default function LegacyScreen({
   const [markup, setMarkup] = useState("");
   const [user, setUser] = useState<AuthenticatedUser | null>(null);
   const [portalTargets, setPortalTargets] = useState(emptyTargets);
+  const [loginFormTarget, setLoginFormTarget] = useState<HTMLElement | null>(
+    null,
+  );
 
   useEffect(() => {
+    setMarkup("");
+    setLoginFormTarget(null);
+
     const currentUser = readUser();
     const homePath = homePathFor(currentUser?.role);
     setUser(currentUser);
@@ -158,6 +176,11 @@ export default function LegacyScreen({
       return;
     }
 
+    if (route === "login" && homePath) {
+      router.replace(homePath);
+      return;
+    }
+
     const screen = screens[route];
     if (screen.role && !homePath) {
       router.replace("/login");
@@ -168,13 +191,7 @@ export default function LegacyScreen({
       return;
     }
 
-    const root = document.getElementById("app");
-    if (!root) {
-      throw new Error("O contêiner da página AcademyX não foi encontrado.");
-    }
-
-    const pageMarkup = screen.render();
-    setMarkup(pageMarkup);
+    setMarkup(screen.render());
 
     const handleLegacyNavigation = () => {
       const path = window.location.hash.slice(1);
@@ -206,14 +223,18 @@ export default function LegacyScreen({
 
     const findTargets = () => {
       const nextTargets: PortalTargets = {
-        sidebar: root.querySelector("[data-react-sidebar]"),
-        header: root.querySelector("[data-react-header]"),
-        cards: root.querySelector("[data-react-cards]"),
+        sidebar: root.querySelector<HTMLElement>("[data-react-sidebar]"),
+        header: root.querySelector<HTMLElement>("[data-react-header]"),
+        cards: root.querySelector<HTMLElement>("[data-react-cards]"),
+        loginForm: root.querySelector<HTMLElement>("#login-form-root"),
+        themeToggle: root.querySelector<HTMLElement>("[data-react-theme]"),
       };
       setPortalTargets((current) =>
         current.sidebar === nextTargets.sidebar &&
         current.header === nextTargets.header &&
-        current.cards === nextTargets.cards
+        current.cards === nextTargets.cards &&
+        current.loginForm === nextTargets.loginForm &&
+        current.themeToggle === nextTargets.themeToggle
           ? current
           : nextTargets,
       );
@@ -226,12 +247,17 @@ export default function LegacyScreen({
   }, [markup]);
 
   useEffect(() => {
-    if (!markup) return;
+    if (!markup || route === "home") return;
     const root = document.getElementById("app");
     if (!root) {
       throw new Error("O contêiner da página AcademyX não foi encontrado.");
     }
-    if (route !== "home") screens[route].bind(root);
+
+    const binding = screens[route].bind(root);
+    setLoginFormTarget(
+      route === "login" && binding instanceof HTMLElement ? binding : null,
+    );
+    return typeof binding === "function" ? binding : undefined;
   }, [markup, route]);
 
   const activePage =
@@ -251,18 +277,18 @@ export default function LegacyScreen({
       {portalTargets.header &&
         createPortal(
           <StudentHeader
-            pageLabel={
-              studentPageLabels[
-                route === "home" ? "studentDashboard" : route
-              ] ??
-              "Dashboard"
-            }
+            pageLabel={studentPageLabels[route === "home" ? "login" : route] ?? "Dashboard"}
             user={user}
           />,
           portalTargets.header,
         )}
       {portalTargets.cards &&
         createPortal(<DisciplineGrid />, portalTargets.cards)}
+      {portalTargets.themeToggle &&
+        createPortal(<ThemeToggle />, portalTargets.themeToggle)}
+      {route === "login" &&
+        loginFormTarget &&
+        createPortal(<LoginForm />, loginFormTarget)}
     </>
   );
 }

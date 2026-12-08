@@ -1,5 +1,5 @@
-import LoginForm from "../_components/login-form";
+import LegacyScreen from "../_components/legacy-screen";
 
 export default function LoginPage() {
-  return <LoginForm />;
+  return <LegacyScreen route="login" />;
 }
