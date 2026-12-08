@@ -1,11 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
+import { createPortal } from "react-dom";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import renderLogin, { bindLoginInteractions } from "../../pages/login.js";
-import renderAdminDashboard, {
-  bindAdminDashboard,
-} from "../../pages/admin/dashboard.js";
 import {
   renderStudentDisciplinePage,
   bindStudentDisciplinePage,
@@ -19,28 +16,24 @@ import renderStudentFocus, {
 import renderStudentRanking, {
   bindStudentRanking,
 } from "../../pages/student/ranking.js";
-import renderTeacherDashboard, {
-  bindTeacherDashboard,
-} from "../../pages/teacher/dashboard.js";
+import { StudentHeader, StudentSidebar } from "../../components/header";
+import type { AuthenticatedUser } from "../../types/auth";
+import DisciplineGrid from "../student/discipline/discipline-grid";
 import { getCurrentUser } from "../../state/auth-state.js";
 
 type ScreenName =
-  | "login"
   | "studentDashboard"
   | "studentDiscipline"
   | "studentFocus"
-  | "studentRanking"
-  | "teacherDashboard"
-  | "adminDashboard";
+  | "studentRanking";
 
 type ScreenDefinition = {
   render: () => string;
   bind: (root: HTMLElement) => void;
-  role?: string;
+  role?: AuthenticatedUser["role"];
 };
 
 const screens: Record<ScreenName, ScreenDefinition> = {
-  login: { render: renderLogin, bind: bindLoginInteractions },
   studentDashboard: {
     render: renderStudentDashboard,
     bind: bindStudentDashboard,
@@ -61,30 +54,27 @@ const screens: Record<ScreenName, ScreenDefinition> = {
     bind: bindStudentRanking,
     role: "student",
   },
-  teacherDashboard: {
-    render: renderTeacherDashboard,
-    bind: bindTeacherDashboard,
-    role: "teacher",
-  },
-  adminDashboard: {
-    render: renderAdminDashboard,
-    bind: bindAdminDashboard,
-    role: "admin",
-  },
 };
 
-const screensByPath = {
-  "/login": "login",
-  "/student/dashboard": "studentDashboard",
-  "/student/discipline": "studentDiscipline",
-  "/student/focus": "studentFocus",
-  "/student/ranking": "studentRanking",
-  "/teacher/dashboard": "teacherDashboard",
-  "/admin/dashboard": "adminDashboard",
-} as const satisfies Record<string, ScreenName>;
+const knownPaths = new Set([
+  "/login",
+  "/student/dashboard",
+  "/student/discipline",
+  "/student/focus",
+  "/student/ranking",
+  "/teacher/dashboard",
+  "/admin/dashboard",
+]);
 
-function isScreenPath(path: string): path is keyof typeof screensByPath {
-  return Object.prototype.hasOwnProperty.call(screensByPath, path);
+const studentPageLabels: Partial<Record<ScreenName, string>> = {
+  studentDashboard: "Dashboard",
+  studentDiscipline: "Disciplinas",
+  studentFocus: "Foco",
+  studentRanking: "Ranking",
+};
+
+function isScreenPath(path: string) {
+  return knownPaths.has(path);
 }
 
 function homePathFor(role: unknown) {
@@ -100,16 +90,54 @@ function homePathFor(role: unknown) {
   }
 }
 
+function readUser(): AuthenticatedUser | null {
+  const value: unknown = getCurrentUser();
+  if (!value || typeof value !== "object") return null;
+
+  const user = value as Partial<AuthenticatedUser>;
+  if (
+    typeof user.id !== "string" ||
+    typeof user.name !== "string" ||
+    typeof user.email !== "string" ||
+    (user.role !== "student" && user.role !== "teacher" && user.role !== "admin")
+  ) {
+    return null;
+  }
+
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+  };
+}
+
+type PortalTargets = {
+  sidebar: HTMLElement | null;
+  header: HTMLElement | null;
+  cards: HTMLElement | null;
+};
+
+const emptyTargets: PortalTargets = {
+  sidebar: null,
+  header: null,
+  cards: null,
+};
+
 export default function LegacyScreen({
   route,
 }: {
   route: ScreenName | "home";
 }) {
   const router = useRouter();
+  const [markup, setMarkup] = useState("");
+  const [user, setUser] = useState<AuthenticatedUser | null>(null);
+  const [portalTargets, setPortalTargets] = useState(emptyTargets);
 
   useEffect(() => {
-    const user = getCurrentUser();
-    const homePath = homePathFor(user?.role);
+    const currentUser = readUser();
+    const homePath = homePathFor(currentUser?.role);
+    setUser(currentUser);
 
     if (window.location.hash.startsWith("#/")) {
       const legacyPath = window.location.hash.slice(1);
@@ -130,17 +158,12 @@ export default function LegacyScreen({
       return;
     }
 
-    if (route === "login" && homePath) {
-      router.replace(homePath);
-      return;
-    }
-
     const screen = screens[route];
     if (screen.role && !homePath) {
       router.replace("/login");
       return;
     }
-    if (screen.role && user?.role !== screen.role) {
+    if (screen.role && currentUser?.role !== screen.role) {
       router.replace(homePath ?? "/login");
       return;
     }
@@ -150,8 +173,8 @@ export default function LegacyScreen({
       throw new Error("O contêiner da página AcademyX não foi encontrado.");
     }
 
-    root.innerHTML = screen.render();
-    screen.bind(root);
+    const pageMarkup = screen.render();
+    setMarkup(pageMarkup);
 
     const handleLegacyNavigation = () => {
       const path = window.location.hash.slice(1);
@@ -159,7 +182,7 @@ export default function LegacyScreen({
 
       const target = isScreenPath(path)
         ? path
-        : homePathFor(getCurrentUser()?.role) ?? "/login";
+        : homePathFor(readUser()?.role) ?? "/login";
       window.history.replaceState(
         null,
         "",
@@ -171,9 +194,75 @@ export default function LegacyScreen({
     window.addEventListener("hashchange", handleLegacyNavigation);
     return () => {
       window.removeEventListener("hashchange", handleLegacyNavigation);
-      root.replaceChildren();
     };
   }, [route, router]);
 
-  return <div id="app" />;
+  useLayoutEffect(() => {
+    const root = document.getElementById("app");
+    if (!root || !markup) {
+      setPortalTargets(emptyTargets);
+      return;
+    }
+
+    const findTargets = () => {
+      const nextTargets: PortalTargets = {
+        sidebar: root.querySelector("[data-react-sidebar]"),
+        header: root.querySelector("[data-react-header]"),
+        cards: root.querySelector("[data-react-cards]"),
+      };
+      setPortalTargets((current) =>
+        current.sidebar === nextTargets.sidebar &&
+        current.header === nextTargets.header &&
+        current.cards === nextTargets.cards
+          ? current
+          : nextTargets,
+      );
+    };
+
+    findTargets();
+    const observer = new MutationObserver(findTargets);
+    observer.observe(root, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [markup]);
+
+  useEffect(() => {
+    if (!markup) return;
+    const root = document.getElementById("app");
+    if (!root) {
+      throw new Error("O contêiner da página AcademyX não foi encontrado.");
+    }
+    if (route !== "home") screens[route].bind(root);
+  }, [markup, route]);
+
+  const activePage =
+    route === "studentDashboard"
+      ? "dashboard"
+      : route === "studentDiscipline"
+        ? "discipline"
+        : route === "studentFocus"
+          ? "focus"
+          : "ranking";
+
+  return (
+    <>
+      <div id="app" dangerouslySetInnerHTML={{ __html: markup }} />
+      {portalTargets.sidebar &&
+        createPortal(<StudentSidebar activePage={activePage} />, portalTargets.sidebar)}
+      {portalTargets.header &&
+        createPortal(
+          <StudentHeader
+            pageLabel={
+              studentPageLabels[
+                route === "home" ? "studentDashboard" : route
+              ] ??
+              "Dashboard"
+            }
+            user={user}
+          />,
+          portalTargets.header,
+        )}
+      {portalTargets.cards &&
+        createPortal(<DisciplineGrid />, portalTargets.cards)}
+    </>
+  );
 }

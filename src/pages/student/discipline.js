@@ -1,5 +1,4 @@
-import { CardItem } from '../../components/card-item.js';
-import { renderStudentHeader, renderStudentSidebar, bindStudentShell } from '../../components/header.js';
+import { renderStudentHeader, renderStudentSidebar, bindStudentShell } from '../../components/legacy-header.js';
 
 // Caminhos SVG reutilizados pelos ícones exibidos no conteúdo da página.
 const iconPaths = {
@@ -15,7 +14,7 @@ const iconPaths = {
 const icon = (name, className = 'block size-5 shrink-0') => `<svg class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPaths[name]}</svg>`;
 
 // Dados demonstrativos usados para preencher os cartões de disciplinas.
-const mockDisciplines = [
+export const mockDisciplines = [
   {
     id: 1,
     title: 'Matemática',
@@ -26,20 +25,7 @@ const mockDisciplines = [
     totalTopics: 8,
     focusTopic: 'Funções do 2º grau',
     actionText: 'Continuar estudando',
-    icon: `<div class="flex size-12 items-center justify-center rounded-2xl bg-[#dcfce7] discipline-dark:bg-[var(--ax-violet-soft)]! text-[#12a34a] discipline-dark:text-[var(--ax-violet-light)]! shrink-0">
-            <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <rect width="16" height="20" x="4" y="2" rx="2" />
-              <line x1="8" x2="16" y1="6" y2="6" />
-              <line x1="16" x2="16" y1="14" y2="18" />
-              <path d="M16 10h.01" />
-              <path d="M12 10h.01" />
-              <path d="M8 10h.01" />
-              <path d="M12 14h.01" />
-              <path d="M8 14h.01" />
-              <path d="M12 18h.01" />
-              <path d="M8 18h.01" />
-            </svg>
-          </div>`
+    icon: 'calculator'
   },
   {
     id: 2,
@@ -51,16 +37,7 @@ const mockDisciplines = [
     totalTopics: 6,
     focusTopic: 'Interpretação de texto',
     actionText: 'Acessar conteúdo',
-    icon: `<div class="flex size-12 items-center justify-center rounded-2xl bg-[#dcfce7] discipline-dark:bg-[var(--ax-violet-soft)]! text-[#12a34a] discipline-dark:text-[var(--ax-violet-light)]! shrink-0">
-            <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="m5 8 6 6" />
-              <path d="m4 14 6-6 2 3" />
-              <path d="M2 5h12" />
-              <path d="M7 2h1" />
-              <path d="m22 22-5-10-5 10" />
-              <path d="M14 18h6" />
-            </svg>
-          </div>`
+    icon: 'languages'
   },
   {
     id: 3,
@@ -72,19 +49,12 @@ const mockDisciplines = [
     totalTopics: 6,
     focusTopic: 'Genética mendeliana',
     actionText: 'Acessar conteúdo',
-    icon: `<div class="flex size-12 items-center justify-center rounded-2xl bg-[#dcfce7] discipline-dark:bg-[var(--ax-violet-soft)]! text-[#12a34a] discipline-dark:text-[var(--ax-violet-light)]! shrink-0">
-            <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.4 19 2c1 2 2 4.1 2 9 0 5.5-4.5 9-10 9Z" />
-              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
-            </svg>
-          </div>`
+    icon: 'leaf'
   }
 ];
 
 // Monta a estrutura da página, incluindo navegação, busca, cartões e progresso.
 export function renderStudentDisciplinePage() {
-  const cardsHtml = mockDisciplines.map(item => CardItem(item)).join(''); //Variável que leva os dados do mockDisciplines para a função card-item e gera o html de cards.
-
   return `
 
     <div class="student-discipline-page h-dvh w-full min-w-0 overflow-hidden bg-[#f7faf7] discipline-dark:bg-[var(--ax-canvas)]! font-[Inter,ui-sans-serif,system-ui] text-[#19241c] discipline-dark:text-[var(--ax-text)]!">
@@ -133,9 +103,7 @@ export function renderStudentDisciplinePage() {
 
             <!-- Cartões montados pelo componente CardItem. -->
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 pt-2">
-              ${cardsHtml} <!-- Renderiza os cartões de disciplinas com base nos dados do mockDisciplines. -->
-            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 pt-2" data-react-cards></div>
 
             <!-- Conteúdo em andamento, registro de foco e sessões recentes. -->
 

@@ -1,4 +1,4 @@
-import { renderStudentHeader, renderStudentSidebar, bindStudentShell } from '../../components/header.js';
+import { renderStudentHeader, renderStudentSidebar, bindStudentShell } from '../../components/legacy-header.js';
 
 const iconPaths = {
 	building: '<path d="M3 21h18M5 21V7l7-4v18m7 0V11l-7-4"/><path d="M9 9v.01M9 12v.01M9 15v.01M15 13v.01M15 16v.01"/>',
