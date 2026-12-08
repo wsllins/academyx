@@ -1,8 +1,4 @@
-import { authenticate } from '../services/api-service.js';
-import { setCurrentUser } from '../state/auth-state.js';
-import { bindThemeToggle, renderThemeToggle } from '../components/header.js';
-const logoLight = `${import.meta.env.BASE_URL}logo.svg`; 
-const logoDark = `${import.meta.env.BASE_URL}logo-dark.svg`;
+const logo = '/academyx/logo.svg';
 
 const icon = (name, className = 'size-5') => {
 	const paths = {
@@ -21,7 +17,7 @@ const icon = (name, className = 'size-5') => {
 
 function brandMark() {
 	return `<div class="flex items-center gap-3" aria-label="AcademyX">
-		<img src="/logo.svg" data-logo-light="${logoLight}" data-logo-dark="${logoDark}" alt="AcademyX — Aprender é avançar" class="h-10 w-[196px] object-contain object-left" />
+		<img src="${logo}" alt="AcademyX — Aprender é avançar" class="h-10 w-[196px] object-contain object-left" />
 	</div>`;
 }
 
@@ -80,14 +76,13 @@ export default function renderLogin() {
 			</div>
 			<div class="flex w-full max-w-[452px] flex-col items-center gap-3">
 				<p href="#ajuda" class="text-center text-[11px] text-[#718077] hover:text-green-800 hover:underline cursor-pointer">Precisa de ajuda?</p>
-				${renderThemeToggle('flex min-h-10 w-full max-w-[220px] cursor-pointer items-center gap-3 rounded-xl border border-[#e1e9e0] bg-white px-4 py-2.5 text-xs text-[#68766c] transition-colors hover:border-[#8b5cf6]', 'font-medium')}
+				<div data-react-theme></div>
 			</div>
 		</section>
 	</main>`;
 }
 
 export function bindLoginInteractions(root) {
-	bindThemeToggle(root);
 	const formRootElement = root.querySelector('#login-form-root');
 	if (!formRootElement) throw new Error('O ponto de montagem do formulário não foi encontrado.');
 

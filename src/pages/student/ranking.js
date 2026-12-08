@@ -1,4 +1,4 @@
-import { renderStudentHeader, renderStudentSidebar, bindStudentShell } from '../../components/header.js';
+import { renderStudentHeader, renderStudentSidebar, bindStudentShell } from '../../components/legacy-header.js';
 import { getCurrentUser } from '../../state/auth-state.js';
 
 const participants = [

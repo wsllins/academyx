@@ -1,5 +1,5 @@
-import LegacyScreen from "../../_components/legacy-screen";
+import ProfileDashboard from "../../_components/profile-dashboard";
 
 export default function TeacherDashboardPage() {
-  return <LegacyScreen route="teacherDashboard" />;
+  return <ProfileDashboard profile="teacher" />;
 }

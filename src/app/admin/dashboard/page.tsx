@@ -1,5 +1,5 @@
-import LegacyScreen from "../../_components/legacy-screen";
+import ProfileDashboard from "../../_components/profile-dashboard";
 
 export default function AdminDashboardPage() {
-  return <LegacyScreen route="adminDashboard" />;
+  return <ProfileDashboard profile="admin" />;
 }
