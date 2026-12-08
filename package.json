@@ -24,11 +24,14 @@
   },
   "homepage": "https://github.com/wsllins/academixed#readme",
   "dependencies": {
+    "@hookform/resolvers": "^7.0.12",
     "@tailwindcss/postcss": "^4.3.5",
     "next": "^16.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "tailwindcss": "^4.3.5"
+    "react-hook-form": "^7.93.0",
+    "tailwindcss": "^4.3.5",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

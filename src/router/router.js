@@ -24,7 +24,12 @@ const routes = {
 };
 
 export function startRouter(root) {
+	let cleanupCurrentRoute = () => {};
+
 	const renderRoute = () => {
+		cleanupCurrentRoute();
+		cleanupCurrentRoute = () => {};
+
 		const user = getCurrentUser();
 		let path = window.location.hash.slice(1) || '/';
 
@@ -44,8 +49,9 @@ export function startRouter(root) {
 
 		const route = routes[path];
 		root.innerHTML = route ? route.render() : renderLogin();
-		if (route) route.bind(root);
-		else bindLoginInteractions(root);
+		cleanupCurrentRoute = route
+			? route.bind(root) ?? (() => {})
+			: bindLoginInteractions(root);
 	};
 
     window.addEventListener('hashchange', renderRoute);
