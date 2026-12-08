@@ -43,7 +43,7 @@ jobs:
       - name: Enviar artefatos de build
         uses: actions/upload-pages-artifact@v3
         with:
-          path: './dist'
+          path: './out'
 
       - name: Publicar no GitHub Pages
         id: deployment
