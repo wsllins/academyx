@@ -1,5 +1,5 @@
-import LegacyScreen from "./_components/legacy-screen";
+import HomeRedirect from "./_components/home-redirect";
 
 export default function Home() {
-  return <LegacyScreen route="home" />;
+  return <HomeRedirect />;
 }

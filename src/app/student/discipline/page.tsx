@@ -1,5 +1,5 @@
-import LegacyScreen from "../../_components/legacy-screen";
+import StudentDiscipline from "./discipline";
 
 export default function StudentDisciplinePage() {
-  return <LegacyScreen route="studentDiscipline" />;
+  return <StudentDiscipline />;
 }

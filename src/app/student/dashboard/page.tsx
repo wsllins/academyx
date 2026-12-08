@@ -1,5 +1,5 @@
-import LegacyScreen from "../../_components/legacy-screen";
+import StudentDashboard from "./dashboard";
 
 export default function StudentDashboardPage() {
-  return <LegacyScreen route="studentDashboard" />;
+  return <StudentDashboard />;
 }
