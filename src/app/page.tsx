@@ -1,13 +1,5 @@
-"use client";
-
-import { useEffect } from "react";
+import LegacyScreen from "./_components/legacy-screen";
 
 export default function Home() {
-  useEffect(() => {
-    void import("../main.js");
-  }, []);
-
-  return (
-    <div id="app" />
-  );
+  return <LegacyScreen route="home" />;
 }
