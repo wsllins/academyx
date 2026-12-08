@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
+import LoginForm from "../../components/login-form";
 import renderLogin, { bindLoginInteractions } from "../../pages/login.js";
 import renderAdminDashboard, {
   bindAdminDashboard,
@@ -35,7 +37,7 @@ type ScreenName =
 
 type ScreenDefinition = {
   render: () => string;
-  bind: (root: HTMLElement) => void;
+  bind: (root: HTMLElement) => void | (() => void) | HTMLElement;
   role?: string;
 };
 
@@ -106,6 +108,8 @@ export default function LegacyScreen({
   route: ScreenName | "home";
 }) {
   const router = useRouter();
+  const [loginFormTarget, setLoginFormTarget] =
+    useState<HTMLElement | null>(null);
 
   useEffect(() => {
     const user = getCurrentUser();
@@ -151,7 +155,12 @@ export default function LegacyScreen({
     }
 
     root.innerHTML = screen.render();
-    screen.bind(root);
+    const binding = screen.bind(root);
+    const cleanupScreen =
+      typeof binding === "function" ? binding : undefined;
+    setLoginFormTarget(
+      route === "login" && binding instanceof HTMLElement ? binding : null,
+    );
 
     const handleLegacyNavigation = () => {
       const path = window.location.hash.slice(1);
@@ -171,9 +180,16 @@ export default function LegacyScreen({
     window.addEventListener("hashchange", handleLegacyNavigation);
     return () => {
       window.removeEventListener("hashchange", handleLegacyNavigation);
-      root.replaceChildren();
+      cleanupScreen?.();
     };
   }, [route, router]);
 
-  return <div id="app" />;
+  return (
+    <>
+      <div id="app" />
+      {route === "login" &&
+        loginFormTarget &&
+        createPortal(<LoginForm />, loginFormTarget)}
+    </>
+  );
 }

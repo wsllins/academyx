@@ -1,8 +1,5 @@
 import { authenticate } from '../services/api-service.js';
 import { setCurrentUser } from '../state/auth-state.js';
-import { createElement } from 'react';
-import { createRoot } from 'react-dom/client';
-import LoginForm from '../components/login-form.tsx';
 import { bindThemeToggle, renderThemeToggle } from '../components/header.js';
 const logoLight = `${import.meta.env.BASE_URL}logo.svg`; 
 const logoDark = `${import.meta.env.BASE_URL}logo-dark.svg`;
@@ -94,7 +91,5 @@ export function bindLoginInteractions(root) {
 	const formRootElement = root.querySelector('#login-form-root');
 	if (!formRootElement) throw new Error('O ponto de montagem do formulário não foi encontrado.');
 
-	const formRoot = createRoot(formRootElement);
-	formRoot.render(createElement(LoginForm));
-	return () => formRoot.unmount();
+	return formRootElement;
 }
