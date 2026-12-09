@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { BrandLogo } from "../../components/brand-logo";
 import { deleteAccount, updateProfile } from "../../services/api-service";
 import { getCurrentUser } from "../../state/auth-state";
-import { publicAssetPath } from "../../lib/base-path";
 import type { AuthenticatedUser } from "../../types/auth";
 
 export default function ProfileSettings() {
@@ -92,7 +92,7 @@ export default function ProfileSettings() {
     <main className="flex min-h-screen justify-center bg-[#f8faf7] px-5 py-10 font-[Inter,ui-sans-serif,system-ui] text-[#17251b]">
       <section className="h-fit w-full max-w-lg rounded-2xl border border-[#e1e9e0] bg-white p-8">
         <Link href={profile.role === "student" ? "/student/dashboard" : `/${profile.role}/dashboard`}>
-          <img src={publicAssetPath("/logo.svg")} alt="AcademyX" className="mb-9 h-10 w-[196px]" />
+          <BrandLogo alt="AcademyX" className="mb-9 h-10 w-[196px]" />
         </Link>
         <p className="text-xs font-semibold uppercase tracking-wide text-green-700">Minha conta</p>
         <h1 className="mt-2 text-2xl font-semibold">Perfil</h1>

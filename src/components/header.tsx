@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { clearCurrentUser } from "../state/auth-state";
-import { publicAssetPath } from "../lib/base-path";
+import { BrandLogo } from "./brand-logo";
 import type { AuthenticatedUser } from "../types/auth";
 
 type StudentPage = "dashboard" | "focus" | "discipline" | "ranking";
@@ -153,9 +153,8 @@ export function StudentSidebar({ activePage }: { activePage: StudentPage }) {
         href="/student/dashboard"
         aria-label="AcademyX, dashboard"
       >
-        <img
+        <BrandLogo
           className="h-[52px] w-[196px] object-contain object-left max-[760px]:w-[165px] max-[640px]:hidden"
-          src={publicAssetPath("/logo.svg")}
           alt="AcademyX — Aprender é avançar"
         />
         <span className="hidden text-lg font-bold tracking-tight text-[#078337] max-[640px]:block">
