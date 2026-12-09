@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { clearCurrentUser } from "../state/auth-state.js";
+import { clearCurrentUser } from "../state/auth-state";
 import type { AuthenticatedUser } from "../types/auth";
 
 type StudentPage = "dashboard" | "focus" | "discipline" | "ranking";
@@ -133,9 +133,13 @@ export function StudentSidebar({ activePage }: { activePage: StudentPage }) {
     { page: "ranking", label: "Ranking", icon: "trophy" },
   ];
 
-  const signOut = () => {
-    clearCurrentUser();
-    router.replace("/login");
+  const signOut = async () => {
+    try {
+      await clearCurrentUser();
+      router.replace("/login");
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : "Não foi possível encerrar a sessão.");
+    }
   };
 
   return (
@@ -238,7 +242,7 @@ export function StudentHeader({
   pageLabel: string;
   user: AuthenticatedUser | null;
 }) {
-  const name = user?.name ?? "Lucas Oliveira";
+  const name = user?.name ?? "Aluno";
   const initials = name
     .split(/\s+/)
     .map((part) => part[0])
@@ -270,7 +274,7 @@ export function StudentHeader({
         >
           <Icon name="bell" className="size-[21px] shrink-0" />
         </button>
-        <div className="flex items-center gap-2.5 whitespace-nowrap">
+        <Link href="/account" className="flex items-center gap-2.5 whitespace-nowrap" aria-label="Gerenciar meu perfil">
           <span className="grid size-9 place-items-center rounded-full bg-[#dcfce7] text-[10px] font-semibold text-[#078337]">
             {initials}
           </span>
@@ -280,7 +284,7 @@ export function StudentHeader({
               Aluno
             </small>
           </span>
-        </div>
+        </Link>
       </div>
     </header>
   );

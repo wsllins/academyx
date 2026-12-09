@@ -32,7 +32,7 @@
 
 ## Funcionalidades Planejadas (Features)
 
-* [ ] Cadastro e autenticação
+* [x] Cadastro, autenticação e gerenciamento do próprio perfil
 * [ ] Cadastro de professores de disciplina
 * [ ] Gerenciamento de estudos
 * [ ] Ranking de estudos
@@ -46,3 +46,7 @@
 
 * **Fontes de Dados e Coleta:** Dados cadastrados diretamente pelos usuários, sessões de estudo, questões, respostas e interações no fórum.
 * **Armazenamento e API:** Usuários, disciplinas, sessões de estudo, questões, rankings e interações do fórum modelados em banco de dados, com uma API responsável pela comunicação entre a aplicação e os dados.
+
+## Configuração do Supabase
+
+Consulte [docs/supabase.md](./docs/supabase.md) para configurar o projeto, aplicar as políticas de perfil e executar o app com autenticação no servidor Next.js.

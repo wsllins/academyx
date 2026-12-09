@@ -5,26 +5,20 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { authenticate } from "../services/api-service.js";
-import { setCurrentUser } from "../state/auth-state.js";
-
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const passwordPattern = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
+import {
+  authenticate,
+  homePathFor,
+  register as registerUser,
+  requestPasswordReset,
+} from "../services/api-service";
 
 const loginSchema = z.object({
-  email: z
-    .string()
-    .trim()
-    .min(1, "Informe seu e-mail.")
-    .regex(emailPattern, "Informe um e-mail válido."),
+  name: z.string(),
+  email: z.string().trim().email("Informe um e-mail válido."),
   password: z
     .string()
     .min(1, "Informe sua senha.")
-    .regex(
-      passwordPattern,
-      "A senha deve ter pelo menos 8 caracteres, incluindo letras e números.",
-    ),
-  remember: z.boolean(),
+    .min(8, "A senha deve ter pelo menos 8 caracteres."),
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
@@ -32,6 +26,7 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 export default function LoginForm() {
   const router = useRouter();
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+  const [isRegistering, setIsRegistering] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [redirectTimer, setRedirectTimer] = useState<number | null>(null);
   const {
@@ -42,7 +37,7 @@ export default function LoginForm() {
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { email: "", password: "", remember: false },
+    defaultValues: { name: "", email: "", password: "" },
     mode: "onBlur",
   });
 
@@ -53,26 +48,62 @@ export default function LoginForm() {
     [redirectTimer],
   );
 
+  useEffect(() => {
+    const error = new URLSearchParams(window.location.search).get("error");
+    if (error === "profile") {
+      setError("root.server", {
+        type: "server",
+        message: "Não foi possível carregar seu perfil. Confira a configuração da conta.",
+      });
+    } else if (error === "confirmation") {
+      setError("root.server", {
+        type: "server",
+        message: "Não foi possível confirmar o acesso. Solicite um novo link de confirmação.",
+      });
+    }
+  }, [setError]);
+
   const clearServerFeedback = () => {
     clearErrors("root.server");
     setFeedback("");
   };
 
-  const onSubmit = async ({ email, password, remember }: LoginFormValues) => {
-    setFeedback("Validando suas credenciais...");
+  const onSubmit = async ({ name, email, password }: LoginFormValues) => {
+    if (isRegistering) {
+      const normalizedName = name.trim();
+      if (normalizedName.length < 2 || normalizedName.length > 120) {
+        setError("name", {
+          type: "validate",
+          message: "Informe um nome com 2 a 120 caracteres.",
+        });
+        return;
+      }
+    }
+
+    setFeedback(isRegistering ? "Criando sua conta..." : "Validando suas credenciais...");
 
     try {
+      if (isRegistering) {
+        const result = await registerUser(name, email, password);
+        if (result.confirmationRequired) {
+          setFeedback("Conta criada. Verifique seu e-mail para confirmar o cadastro.");
+          return;
+        }
+        if (!result.user) throw new Error("Não foi possível carregar o perfil criado.");
+        setFeedback("Cadastro confirmado. Redirecionando...");
+        const role = result.user.role;
+        const timer = window.setTimeout(
+          () => router.replace(homePathFor(role)),
+          500,
+        );
+        setRedirectTimer(timer);
+        return;
+      }
+
       const user = await authenticate(email, password);
-      setCurrentUser(user, remember);
       setFeedback("Acesso confirmado. Redirecionando...");
       const timer = window.setTimeout(() => {
-        router.replace(
-          user.role === "student"
-            ? "/student/dashboard"
-            : user.role === "teacher"
-              ? "/teacher/dashboard"
-              : "/admin/dashboard",
-        );
+        router.replace(homePathFor(user.role));
       }, 500);
       setRedirectTimer(timer);
     } catch (error) {
@@ -80,11 +111,37 @@ export default function LoginForm() {
       setError("root.server", {
         type: "server",
         message:
-          error instanceof Error
-            ? error.message
-            : "Não foi possível autenticar. Tente novamente.",
+          error instanceof Error ? error.message : "Não foi possível concluir a operação.",
       });
     }
+  };
+
+  const handlePasswordReset = async () => {
+    const email = document.getElementById("email") as HTMLInputElement | null;
+    const value = email?.value.trim();
+    if (!value) {
+      setFeedback("Informe seu e-mail para receber o link de recuperação.");
+      return;
+    }
+
+    setFeedback("Enviando link de recuperação...");
+    clearErrors("root.server");
+    try {
+      await requestPasswordReset(value);
+      setFeedback("Se o e-mail estiver cadastrado, você receberá o link de recuperação.");
+    } catch (error) {
+      setFeedback("");
+      setError("root.server", {
+        type: "server",
+        message: error instanceof Error ? error.message : "Não foi possível enviar o link.",
+      });
+    }
+  };
+
+  const toggleMode = () => {
+    setIsRegistering((registering) => !registering);
+    setFeedback("");
+    clearErrors();
   };
 
   const emailErrorId = errors.email ? "email-error" : undefined;
@@ -96,6 +153,28 @@ export default function LoginForm() {
       noValidate
       onSubmit={handleSubmit(onSubmit)}
     >
+      {isRegistering && (
+        <label
+          className="flex flex-col gap-2 text-xs font-semibold text-[#26352a]"
+          htmlFor="name"
+        >
+          Nome completo
+          <input
+            id="name"
+            autoComplete="name"
+            placeholder="Seu nome"
+            aria-invalid={Boolean(errors.name)}
+            aria-describedby={errors.name ? "name-error" : undefined}
+            className="h-12 rounded-[10px] border border-[#e4eae2] bg-[#f8faf7] px-[14px] text-xs font-normal text-[#26352a] outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100"
+            {...register("name", { onChange: clearServerFeedback })}
+          />
+          {errors.name && (
+            <p id="name-error" className="text-[11px] font-normal text-red-700" role="alert">
+              {errors.name.message}
+            </p>
+          )}
+        </label>
+      )}
       <label
         className="flex flex-col gap-2 text-xs font-semibold text-[#26352a]"
         htmlFor="email"
@@ -199,31 +278,17 @@ export default function LoginForm() {
         )}
       </label>
 
-      <div className="flex min-h-[17px] items-center justify-between gap-3 text-xs">
-        <label
-          htmlFor="remember"
-          className="flex cursor-pointer items-center gap-2 text-[#354238]"
-        >
-          <input
-            id="remember"
-            type="checkbox"
-            className="size-[15px] rounded border-[#dce5dc] accent-green-600 focus:ring-green-600"
-            {...register("remember")}
-          />
-          Lembrar acesso
-        </label>
-        <a
-          href="#recuperar-senha"
-          className="font-semibold text-[#15803d] hover:text-green-800 hover:underline"
-          onClick={(event) => {
-            event.preventDefault();
-            setFeedback("A recuperação de senha ainda não está disponível.");
-            clearErrors("root.server");
-          }}
-        >
-          Esqueci minha senha
-        </a>
-      </div>
+      {!isRegistering && (
+        <div className="flex min-h-[17px] items-center justify-end text-xs">
+          <button
+            type="button"
+            className="font-semibold text-[#15803d] hover:text-green-800 hover:underline"
+            onClick={handlePasswordReset}
+          >
+            Esqueci minha senha
+          </button>
+        </div>
+      )}
 
       <button
         type="submit"
@@ -237,11 +302,11 @@ export default function LoginForm() {
               className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
               aria-hidden="true"
             />
-            Entrando...
+            {isRegistering ? "Criando conta..." : "Entrando..."}
           </>
         ) : (
           <>
-            Entrar
+            {isRegistering ? "Criar conta" : "Entrar"}
             <svg
               className="size-[18px]"
               viewBox="0 0 24 24"
@@ -274,6 +339,16 @@ export default function LoginForm() {
           {feedback}
         </p>
       )}
+      <p className="text-center text-xs text-[#66766b]">
+        {isRegistering ? "Já tem uma conta?" : "Ainda não tem uma conta?"}{" "}
+        <button
+          type="button"
+          className="font-semibold text-[#15803d] hover:text-green-800 hover:underline"
+          onClick={toggleMode}
+        >
+          {isRegistering ? "Entrar" : "Cadastrar-se"}
+        </button>
+      </p>
     </form>
   );
 }

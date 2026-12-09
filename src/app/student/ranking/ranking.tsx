@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import StudentShell from "../student-shell";
-import { getCurrentUser } from "../../../state/auth-state.js";
+import { getCurrentUser } from "../../../state/auth-state";
 
 type Participant = {
   name: string;
@@ -85,8 +85,17 @@ export default function StudentRanking() {
   const [currentName, setCurrentName] = useState("Lucas Oliveira");
 
   useEffect(() => {
-    const user = getCurrentUser();
-    if (user?.name) setCurrentName(user.name);
+    let active = true;
+    getCurrentUser()
+      .then((user) => {
+        if (active && user?.name) setCurrentName(user.name);
+      })
+      .catch(() => {
+        if (active) setCurrentName("Aluno");
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
