@@ -3,6 +3,18 @@
 /* Variante Tailwind para aplicar cores escuras somente dentro de Disciplinas. */
 @custom-variant discipline-dark (&:is(#app[data-theme="dark"] .student-discipline-page, #app[data-theme="dark"] .student-discipline-page *));
 
+.brand-logo-dark {
+	display: none;
+}
+
+#app[data-theme="dark"] .brand-logo-light {
+	display: none;
+}
+
+#app[data-theme="dark"] .brand-logo-dark {
+	display: inline;
+}
+
 /* Tokens e cores base do tema escuro, compartilhados pelas páginas do aplicativo. */
 #app[data-theme="dark"] {
 	--ax-canvas: #121115;
@@ -143,7 +155,6 @@
 	color: var(--ax-violet-light);
 }
 
-/* Mantém foco e controles nativos dos formulários compatíveis com o tema escuro. */
 #app[data-theme="dark"] input:focus {
 	border-color: var(--ax-violet);
 	--tw-ring-color: rgb(139 92 246 / 20%);

@@ -1,28 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
 import { ThemeToggle } from "../../components/header";
+import { BrandLogo } from "../../components/brand-logo";
 import LoginForm from "../../components/login-form";
-import { getCurrentUser } from "../../state/auth-state.js";
 
 export default function LoginPage() {
-  const router = useRouter();
-
-  useEffect(() => {
-    const role = getCurrentUser()?.role;
-    if (role === "student") router.replace("/student/dashboard");
-    else if (role === "teacher") router.replace("/teacher/dashboard");
-    else if (role === "admin") router.replace("/admin/dashboard");
-  }, [router]);
-
   return (
     <main id="app" className="grid min-h-screen w-full min-w-0 overflow-x-clip bg-[#f8faf7] font-[Inter,ui-sans-serif,system-ui] text-[#17251b] lg:h-screen lg:min-h-0 lg:grid-rows-[minmax(0,1fr)] lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1fr)] min-[1280px]:grid-cols-[650px_minmax(0,790px)] min-[1280px]:justify-center">
       <aside className="flex min-w-0 min-h-[760px] flex-col justify-between bg-[#dcfce7] px-6 py-8 sm:px-10 lg:min-h-0 lg:px-12 lg:py-6 min-[1280px]:px-16">
         <Link href="/" aria-label="AcademyX, página inicial">
-          <img
-            src="/academyx/logo.svg"
+          <BrandLogo
             alt="AcademyX — Aprender é avançar"
             className="h-10 w-[196px] object-contain object-left"
           />
@@ -77,13 +65,10 @@ export default function LoginPage() {
       <section className="flex min-w-0 min-h-[680px] flex-col items-center justify-center gap-8 bg-[#f8faf7] px-5 py-12 sm:px-8 lg:min-h-0 lg:gap-4 lg:py-6" aria-label="Acesso à AcademyX">
         <div className="w-full max-w-[452px] rounded-2xl border border-[#e1e9e0] bg-white p-6 shadow-[0_8px_30px_rgba(23,37,27,0.025)] sm:p-8 lg:p-6">
           <div className="mb-6 flex flex-col gap-2">
-            <h2 className="text-[28px] font-semibold leading-tight tracking-[-0.035em]">Bom ter você de volta.</h2>
-            <p className="text-[13px] leading-[1.45] text-[#69776d]">Entre na AcademyX com o seu e-mail.</p>
+            <h2 className="text-[28px] font-semibold leading-tight tracking-[-0.035em]">Acesse a AcademyX.</h2>
+            <p className="text-[13px] leading-[1.45] text-[#69776d]">Entre ou crie uma conta com seu e-mail.</p>
           </div>
           <LoginForm />
-          <div className="mt-5 flex min-h-[17px] items-center justify-center gap-3 text-xs">
-            <a href="#cadastrar" className="font-semibold text-[#15803d] hover:text-green-800 hover:underline">Cadastrar-se</a>
-          </div>
           <div className="mt-5 flex items-start gap-2 rounded-xl bg-[#f7faf7] px-3 py-3 text-[#15803d]">
             <ShieldIcon />
             <p className="text-[10px] leading-[1.5] text-[#68766c]">

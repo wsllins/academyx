@@ -25,6 +25,7 @@
   "homepage": "https://github.com/wsllins/academixed#readme",
   "dependencies": {
     "@hookform/resolvers": "^7.0.12",
+    "@supabase/supabase-js": "^2.120.0",
     "@tailwindcss/postcss": "^4.3.5",
     "next": "^16.5.1",
     "react": "^19.3.1",

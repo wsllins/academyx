@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { StudentHeader, StudentSidebar } from "../../components/header";
-import { getCurrentUser } from "../../state/auth-state.js";
+import { getCurrentUser } from "../../state/auth-state";
 import type { AuthenticatedUser } from "../../types/auth";
 
 function homePathFor(role: unknown) {
@@ -25,22 +25,23 @@ export default function StudentShell({
   const [user, setUser] = useState<AuthenticatedUser | null>(null);
 
   useEffect(() => {
-    const currentUser = getCurrentUser();
-    if (
-      currentUser?.role !== "student" ||
-      typeof currentUser.name !== "string" ||
-      typeof currentUser.email !== "string"
-    ) {
-      router.replace(homePathFor(currentUser?.role));
-      return;
-    }
+    let active = true;
+    getCurrentUser()
+      .then((currentUser) => {
+        if (!active) return;
+        if (currentUser?.role !== "student") {
+          router.replace(homePathFor(currentUser?.role));
+          return;
+        }
+        setUser(currentUser);
+      })
+      .catch(() => {
+        if (active) router.replace("/login?error=profile");
+      });
 
-    setUser({
-      id: typeof currentUser.id === "string" ? currentUser.id : "student",
-      name: currentUser.name,
-      email: currentUser.email,
-      role: "student",
-    });
+    return () => {
+      active = false;
+    };
   }, [router]);
 
   if (!user) {

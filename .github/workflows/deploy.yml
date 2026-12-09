@@ -26,14 +26,42 @@ jobs:
       - name: Configurar Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: 'npm'
 
       - name: Instalar dependências
         run: npm ci
 
+      - name: Preparar configuração pública do Supabase
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const configFile = fs.readFileSync(".env.example", "utf8");
+          const fileValues = new Map(
+            configFile.split(/\r?\n/).flatMap((line) => {
+              const match = line.match(/^(NEXT_PUBLIC_SUPABASE_URL|NEXT_PUBLIC_SUPABASE_ANON_KEY)=(.*)$/);
+              const value = match?.[2].trim().replace(/^(['"])(.*)\1$/, "$2");
+              return match && value ? [[match[1], value]] : [];
+            }),
+          );
+
+          for (const name of ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY"]) {
+            const value = process.env[name]?.trim() || fileValues.get(name);
+            if (!value || /your-|[<>]/i.test(value) || /[\r\n]/.test(value)) {
+              console.error(`::error::Defina ${name} nas variáveis do GitHub Actions ou em .env.example.`);
+              process.exit(1);
+            }
+            fs.appendFileSync(process.env.GITHUB_ENV, `${name}=${value}\n`);
+          }
+          NODE
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+
       - name: Compilar projeto
         run: npm run build
+        env:
+          NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
 
       - name: Configurar Pages
         uses: actions/configure-pages@v5
