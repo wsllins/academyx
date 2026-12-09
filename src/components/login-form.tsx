@@ -11,6 +11,7 @@ import {
   register as registerUser,
   requestPasswordReset,
 } from "../services/api-service";
+import { getCurrentUser } from "../state/auth-state";
 
 const loginSchema = z.object({
   name: z.string(),
@@ -47,6 +48,26 @@ export default function LoginForm() {
     },
     [redirectTimer],
   );
+
+  useEffect(() => {
+    let active = true;
+    getCurrentUser()
+      .then((user) => {
+        if (active && user) router.replace(homePathFor(user.role));
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setError("root.server", {
+            type: "server",
+            message: error instanceof Error ? error.message : "Não foi possível validar sua sessão.",
+          });
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [router, setError]);
 
   useEffect(() => {
     const error = new URLSearchParams(window.location.search).get("error");

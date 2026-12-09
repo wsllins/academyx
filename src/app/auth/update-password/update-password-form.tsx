@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "../../../lib/supabase/client";
 import { getCurrentUser } from "../../../state/auth-state";
@@ -11,6 +11,28 @@ export default function UpdatePasswordForm() {
   const [password, setPassword] = useState("");
   const [feedback, setFeedback] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isAuthorized, setIsAuthorized] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    getCurrentUser()
+      .then((user) => {
+        if (!active) return;
+        if (!user) {
+          router.replace("/login");
+          return;
+        }
+        setIsAuthorized(true);
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        setFeedback(error instanceof Error ? error.message : "Não foi possível validar sua sessão.");
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [router]);
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -28,6 +50,14 @@ export default function UpdatePasswordForm() {
       setIsSubmitting(false);
     }
   };
+
+  if (!isAuthorized) {
+    return feedback ? (
+      <p className="text-xs text-red-700" role="alert">{feedback}</p>
+    ) : (
+      <p className="text-xs text-[#68766c]" aria-busy="true">Validando sua sessão...</p>
+    );
+  }
 
   return (
     <form className="grid gap-4" onSubmit={submit}>

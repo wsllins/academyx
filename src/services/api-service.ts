@@ -1,5 +1,6 @@
 import type { User } from "@supabase/supabase-js";
 import type { AuthenticatedUser, UserRole } from "../types/auth";
+import { getBasePath } from "../lib/base-path";
 import { createClient } from "../lib/supabase/client";
 
 const roleValues: UserRole[] = ["student", "teacher", "admin"];
@@ -50,7 +51,7 @@ export async function register(
   password: string,
 ): Promise<{ user: AuthenticatedUser | null; confirmationRequired: boolean }> {
   const supabase = createClient();
-  const callbackUrl = new URL("/academyx/auth/callback/?next=/student/dashboard", window.location.origin);
+  const callbackUrl = new URL(`${getBasePath()}/auth/callback/?next=/student/dashboard`, window.location.origin);
   const { data, error } = await supabase.auth.signUp({
     email: email.trim().toLowerCase(),
     password,
@@ -69,7 +70,7 @@ export async function register(
 
 export async function requestPasswordReset(email: string) {
   const supabase = createClient();
-  const callbackUrl = new URL("/academyx/auth/callback/?next=/auth/update-password", window.location.origin);
+  const callbackUrl = new URL(`${getBasePath()}/auth/callback/?next=/auth/update-password`, window.location.origin);
   const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
     redirectTo: callbackUrl.toString(),
   });

@@ -2,10 +2,16 @@
 
 ## Ambiente local
 
-1. Crie um projeto no Supabase e copie a URL e a chave publicável (ou `anon`) para `.env.local`, usando `.env.example` como modelo.
+1. Crie um projeto no Supabase e copie a URL e a chave publicável (ou `anon`) de `.env.example` para `.env.local`.
 2. Execute `supabase/migrations/20261208000000_profiles.sql` no SQL Editor do projeto ou aplique a migration com a CLI do Supabase.
-3. Configure em **Authentication → URL Configuration** a URL local `http://localhost:3000/academyx/auth/callback/` e a URL de produção correspondente.
-4. Rode `npm run dev`. A aplicação precisa ser hospedada como servidor Next.js; a exportação estática não pode validar cookies ou proteger rotas no servidor.
+3. Configure o **Site URL** como `https://wsllins.github.io/academixed/` e adicione em **Authentication → URL Configuration → Redirect URLs** a URL local `http://localhost:3000/academyx/auth/callback/` e a URL do Pages `https://wsllins.github.io/academixed/auth/callback/`.
+4. Rode `npm run dev` localmente ou publique pelo workflow do GitHub Pages.
+
+## GitHub Pages
+
+O workflow usa `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` das variáveis de **Settings → Secrets and variables → Actions → Variables**; se não existirem, usa os valores correspondentes de `.env.example`. Assim, o build estático recebe a configuração pública e define o `basePath` como o nome do repositório, para que páginas, imagens e callbacks funcionem no endereço `/<repositório>/`.
+
+O GitHub Pages serve arquivos estáticos, portanto as verificações de perfil nas telas são guardas de navegação no cliente, não barreiras de servidor. A segurança real dos dados deve ser aplicada pelas políticas RLS e pelas funções SQL do Supabase. Nunca use a chave `service_role` no navegador nem nas variáveis `NEXT_PUBLIC_*`.
 
 ## Perfis e permissões
 
@@ -13,4 +19,4 @@ O trigger cria um perfil `student` para cada usuário cadastrado; a migration ta
 
 As políticas RLS permitem a cada usuário ler e editar apenas o próprio perfil. O e-mail e a função não são editáveis pelo cliente. A exclusão da conta é feita pela função `delete_own_account`, que só apaga o usuário autenticado; a chave `service_role` não é necessária na aplicação.
 
-As tabelas e políticas do Supabase são a fronteira de segurança dos dados. A validação de função em `proxy.ts` complementa essas políticas protegendo as páginas por servidor.
+As tabelas e políticas do Supabase são a fronteira de segurança dos dados. A aplicação consulta o perfil autenticado e direciona cada função à sua área, mas conteúdo confidencial deve sempre ser carregado através de consultas protegidas por RLS.

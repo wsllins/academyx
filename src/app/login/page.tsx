@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ThemeToggle } from "../../components/header";
 import LoginForm from "../../components/login-form";
+import { publicAssetPath } from "../../lib/base-path";
 
 export default function LoginPage() {
   return (
@@ -10,7 +11,7 @@ export default function LoginPage() {
       <aside className="flex min-w-0 min-h-[760px] flex-col justify-between bg-[#dcfce7] px-6 py-8 sm:px-10 lg:min-h-0 lg:px-12 lg:py-6 min-[1280px]:px-16">
         <Link href="/" aria-label="AcademyX, página inicial">
           <img
-            src="/academyx/logo.svg"
+            src={publicAssetPath("/logo.svg")}
             alt="AcademyX — Aprender é avançar"
             className="h-10 w-[196px] object-contain object-left"
           />

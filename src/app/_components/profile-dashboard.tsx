@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { clearCurrentUser, getCurrentUser } from "../../state/auth-state";
+import { publicAssetPath } from "../../lib/base-path";
 import type { AuthenticatedUser } from "../../types/auth";
 
 export default function ProfileDashboard({
@@ -61,7 +62,7 @@ export default function ProfileDashboard({
     <main className="flex min-h-screen items-center justify-center bg-[#f8faf7] px-5 py-10 font-[Inter,ui-sans-serif,system-ui] text-[#17251b]">
       <section className="w-full max-w-lg rounded-2xl border border-[#e1e9e0] bg-white p-8 shadow-[0_8px_30px_rgba(23,37,27,0.025)]">
         <img
-          src="/academyx/logo.svg"
+          src={publicAssetPath("/logo.svg")}
           alt="AcademyX"
           className="mb-10 h-10 w-[196px] object-contain object-left"
         />
