@@ -57,11 +57,11 @@ export default function StudentShell({ children }: { children: ReactNode }) {
   }, [router]);
 
   if (!user) {
-    return <div id="app" className="min-h-screen bg-[#f7faf7]" aria-busy="true" />;
+    return <div className="min-h-screen bg-[#f7faf7]" aria-busy="true" />;
   }
 
   return (
-    <div id="app" className="h-dvh w-full min-w-0 overflow-hidden bg-[#f7faf7] font-[Inter,ui-sans-serif,system-ui] text-[#19241c]">
+    <div className="h-dvh w-full min-w-0 overflow-hidden bg-[#f7faf7] font-[Inter,ui-sans-serif,system-ui] text-[#19241c]">
       <StudentSidebar activePage={activePage} />
       <div className="ml-[232px] flex h-full min-w-0 flex-col max-[760px]:ml-[190px] max-[640px]:ml-16">
         <StudentHeader pageLabel={pageLabels[activePage]} user={user} />

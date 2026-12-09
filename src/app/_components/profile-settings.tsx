@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { AppIcon } from "../../components/app-icon";
 import { BrandLogo } from "../../components/brand-logo";
 import { deleteAccount, updateProfile } from "../../services/api-service";
 import { getCurrentUser } from "../../state/auth-state";
@@ -19,6 +20,16 @@ export default function ProfileSettings() {
     : profile?.role === "teacher"
       ? "Professor"
       : "Administrador";
+
+  useLayoutEffect(() => {
+    let theme: "light" | "dark" = "light";
+    try {
+      theme = localStorage.getItem("academyx-theme") === "dark" ? "dark" : "light";
+    } catch {
+      // Fall back to the light theme when storage is unavailable.
+    }
+    document.documentElement.setAttribute("data-theme", theme);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -91,9 +102,20 @@ export default function ProfileSettings() {
   return (
     <main className="flex min-h-screen justify-center bg-[#f8faf7] px-5 py-10 font-[Inter,ui-sans-serif,system-ui] text-[#17251b]">
       <section className="h-fit w-full max-w-lg rounded-2xl border border-[#e1e9e0] bg-white p-8">
-        <Link href={profile.role === "student" ? "/student/dashboard" : `/${profile.role}/dashboard`}>
-          <BrandLogo alt="AcademyX" className="mb-9 h-10 w-[196px]" />
-        </Link>
+        <div className="mb-9 flex items-center justify-between gap-4">
+          <Link href={profile.role === "student" ? "/student/dashboard" : `/${profile.role}/dashboard`}>
+            <BrandLogo alt="AcademyX" className="h-10 w-[196px] max-[400px]:w-[150px] max-[360px]:w-[110px]" />
+          </Link>
+          <button
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] border border-[#e0e8df] px-3 text-xs font-medium text-[#68766c] hover:bg-[#f3f6f3]"
+            type="button"
+            aria-label="Voltar à página anterior"
+            onClick={() => router.back()}
+          >
+            <AppIcon name="arrow-left" className="size-4" />
+            <span>Voltar</span>
+          </button>
+        </div>
         <p className="text-xs font-semibold uppercase tracking-wide text-green-700">Minha conta</p>
         <h1 className="mt-2 text-2xl font-semibold">Perfil</h1>
         <form className="mt-7 grid gap-5" onSubmit={save}>

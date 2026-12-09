@@ -2,16 +2,16 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { AppIcon } from "../../../components/app-icon";
 
 type Period = "day" | "week" | "month" | "semester" | "total" | "custom";
 
-const periodLabels: Record<Period, string> = {
+const periodLabels: Record<Exclude<Period, "custom">, string> = {
   day: "Dia selecionado",
   week: "Semana selecionada",
   month: "Mês selecionado",
   semester: "Semestre selecionado",
   total: "Todo o período",
-  custom: "Período personalizado",
 };
 
 const chartDays = [
@@ -148,13 +148,13 @@ export default function StudentDashboard() {
             <h1 className="text-[30px] leading-[1.25] font-bold tracking-[-1.1px] max-[1100px]:text-[26px] max-[760px]:text-[23px]">Seu esforço, seu próximo avanço.</h1>
             <p className="mt-[7px] text-sm text-[#68766c] max-[760px]:text-xs">Olá. Acompanhe seu ritmo e descubra como você está aprendendo.</p>
           </div>
-          <Link className="flex h-[43px] shrink-0 items-center gap-2 rounded-[11px] bg-[#12a34a] px-4 text-xs font-semibold text-white hover:bg-[#078337]" href="/student/focus">
-            <span aria-hidden="true">▶</span> Continuar estudando
+          <Link className="flex h-[43px] shrink-0 items-center gap-2 rounded-[11px] bg-[#12a34a] px-4 text-xs font-semibold text-white hover:bg-[#078337] max-[760px]:self-end" href="/student/focus">
+            <AppIcon name="play" className="size-4 shrink-0" /> Continuar estudando
           </Link>
         </div>
 
-        <div className="relative mb-[22px] flex items-center justify-between gap-4 max-[760px]:flex-col max-[760px]:items-start max-[400px]:w-full">
-          <div className="flex min-h-10 w-[370px] max-w-full flex-wrap items-center rounded-[11px] bg-[#f0f4ef] p-1" role="group" aria-label="Filtrar período">
+        <div className="relative mb-[22px] flex items-start justify-between gap-4 max-[1120px]:flex-col max-[1120px]:items-start max-[400px]:w-full">
+          <div className={`flex min-h-10 ${period === "custom" ? "w-[440px] flex-none max-[640px]:flex-auto" : "w-[370px]"} max-w-full flex-wrap items-center ${period === "custom" ? "gap-1" : ""} rounded-[11px] bg-[#f0f4ef] p-1 max-[1120px]:w-full`} role="group" aria-label="Filtrar período">
             {([
               ["day", "Dia"],
               ["week", "Semana"],
@@ -164,8 +164,17 @@ export default function StudentDashboard() {
               ["custom", "Personalizado"],
             ] as const).map(([id, label]) => {
               const active = period === id;
+              const isCustom = id === "custom";
+              const isCustomPeriod = period === "custom";
+              const itemLayout = isCustom
+                ? active
+                  ? "ml-auto w-auto flex-none gap-1.5 px-2 max-[640px]:ml-auto"
+                  : "w-9 flex-none"
+                : isCustomPeriod
+                  ? "min-w-[50px] flex-1 max-[640px]:min-w-[48px]"
+                  : "min-w-[50px] flex-1 max-[400px]:min-w-[48px]";
               return (
-                <button key={id} className={`h-8 min-w-[50px] flex-1 cursor-pointer rounded-[9px] border-0 px-1 text-[11px] ${active ? "bg-white font-semibold text-[#078337]" : "bg-transparent text-[#68766c]"}`} type="button" aria-pressed={active} onClick={() => {
+                <button key={id} className={`inline-flex h-8 items-center justify-center ${itemLayout} cursor-pointer rounded-[9px] border-0 px-1 max-[400px]:px-0.5 text-[11px] max-[400px]:text-[10px] ${active ? "bg-white font-semibold text-[#078337]" : "bg-transparent text-[#68766c]"}`} type="button" aria-label={isCustom ? active ? "Período personalizado" : "Personalizado" : undefined} aria-pressed={active} onClick={() => {
                   setPeriod(id);
                   if (id === "custom" && (!customStart || !customEnd)) {
                     setRangeError("Selecione uma data inicial e uma data final.");
@@ -173,15 +182,15 @@ export default function StudentDashboard() {
                     setRangeError("");
                   }
                 }}>
-                  {id === "custom" ? <span aria-label={label}>▦</span> : label}
+                  {isCustom ? <><AppIcon name="calendar" className="size-4 shrink-0" />{active && <span className="whitespace-nowrap">Período personalizado</span>}</> : label}
                 </button>
               );
             })}
           </div>
-          <div className="flex flex-wrap items-center gap-3.5 text-[10px] text-[#68766c] max-[760px]:w-full max-[760px]:justify-between max-[400px]:flex-col max-[400px]:items-start max-[400px]:gap-2">
-            <span>{periodLabels[period]}</span>
+          <div className="flex flex-wrap items-center justify-end gap-3.5 text-[10px] text-[#68766c] max-[1120px]:w-full max-[1120px]:justify-end max-[400px]:flex-col max-[400px]:items-start max-[400px]:gap-2">
+            {period !== "custom" && <span>{periodLabels[period]}</span>}
             {period !== "total" && (
-              <div className="flex min-h-10 flex-wrap items-center gap-2.5 rounded-[11px] border border-[#e0e8df] bg-white px-2 text-[#68766c] max-[400px]:w-full max-[400px]:justify-between">
+              <div className="flex min-h-10 flex-wrap items-center gap-2.5 rounded-[11px] border border-[#e0e8df] bg-white px-2 text-[#68766c] max-[1120px]:w-full max-[1120px]:justify-between">
                 {period === "custom" ? (
                   <>
                     <label className="flex items-center gap-1 whitespace-nowrap text-[9px]">De
@@ -194,9 +203,9 @@ export default function StudentDashboard() {
                   </>
                 ) : (
                   <>
-                    <button className="grid size-[22px] place-items-center" type="button" aria-label="Período anterior" onClick={() => stepDate(-1)}>‹</button>
+                    <button className="grid size-[22px] place-items-center" type="button" aria-label="Período anterior" onClick={() => stepDate(-1)}><AppIcon name="chevron-left" className="size-4" /></button>
                     <strong className="min-w-[94px] whitespace-nowrap text-center text-[11px] font-medium text-[#243027]">{formatRange(period, anchorDate)}</strong>
-                    <button className="grid size-[22px] place-items-center" type="button" aria-label="Próximo período" onClick={() => stepDate(1)}>›</button>
+                    <button className="grid size-[22px] place-items-center" type="button" aria-label="Próximo período" onClick={() => stepDate(1)}><AppIcon name="chevron-right" className="size-4" /></button>
                   </>
                 )}
               </div>
@@ -248,7 +257,7 @@ export default function StudentDashboard() {
             </div>
           </section>
 
-          <div className="grid gap-5">
+          <div className="grid grid-cols-1 gap-5">
             <section className="rounded-[17px] border border-[#e0e8df] bg-white p-[21px]" aria-labelledby="activities-heading">
               <h2 id="activities-heading" className="text-lg font-medium">Atividades realizadas</h2><p className="mt-1 text-[10px] text-[#68766c]">Distribuição do tempo de estudo</p>
               {[

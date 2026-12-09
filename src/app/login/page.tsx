@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { ThemeToggle } from "../../components/header";
 import { BrandLogo } from "../../components/brand-logo";
+import { AppIcon } from "../../components/app-icon";
 import LoginForm from "../../components/login-form";
 
 export default function LoginPage() {
   return (
-    <main id="app" className="grid min-h-screen w-full min-w-0 overflow-x-clip bg-[#f8faf7] font-[Inter,ui-sans-serif,system-ui] text-[#17251b] lg:h-screen lg:min-h-0 lg:grid-rows-[minmax(0,1fr)] lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1fr)] min-[1280px]:grid-cols-[650px_minmax(0,790px)] min-[1280px]:justify-center">
+    <main className="grid min-h-screen w-full min-w-0 overflow-x-clip bg-[#f8faf7] font-[Inter,ui-sans-serif,system-ui] text-[#17251b] lg:h-screen lg:min-h-0 lg:grid-rows-[minmax(0,1fr)] lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1fr)] min-[1280px]:grid-cols-[650px_minmax(0,790px)] min-[1280px]:justify-center">
       <aside className="flex min-w-0 min-h-[760px] flex-col justify-between bg-[#dcfce7] px-6 py-8 sm:px-10 lg:min-h-0 lg:px-12 lg:py-6 min-[1280px]:px-16">
         <Link href="/" aria-label="AcademyX, página inicial">
           <BrandLogo
@@ -30,7 +31,7 @@ export default function LoginPage() {
           <section className="min-h-[298px] w-full min-w-0 rounded-2xl border border-[#d8e8dc] bg-white p-7" aria-label="Como a AcademyX ajuda você">
             <div className="flex items-center gap-3">
               <span className="grid size-10 place-items-center rounded-xl bg-[#dcfce7] text-green-600">
-                <BookIcon />
+                <AppIcon name="book" className="size-6" />
               </span>
               <div>
                 <h2 className="text-sm font-semibold text-[#17251b]">Cada passo conta.</h2>
@@ -39,9 +40,9 @@ export default function LoginPage() {
             </div>
             <div className="mt-5 grid grid-cols-3 gap-3">
               {[
-                { label: "Estude", icon: <BookIcon /> },
-                { label: "Pergunte", icon: <ChatIcon /> },
-                { label: "Evolua", icon: <TrophyIcon /> },
+                { label: "Estude", icon: <AppIcon name="book" className="size-6" /> },
+                { label: "Pergunte", icon: <AppIcon name="chat" className="size-6" /> },
+                { label: "Evolua", icon: <AppIcon name="trophy" className="size-6 text-amber-500" /> },
               ].map(({ label, icon }) => (
                 <div key={label} className="flex h-[82px] flex-col items-center justify-center gap-2 rounded-xl bg-[#f7faf7] text-green-600">
                   {icon}
@@ -70,7 +71,7 @@ export default function LoginPage() {
           </div>
           <LoginForm />
           <div className="mt-5 flex items-start gap-2 rounded-xl bg-[#f7faf7] px-3 py-3 text-[#15803d]">
-            <ShieldIcon />
+            <AppIcon name="shield" className="mt-0.5 size-[17px] shrink-0" />
             <p className="text-[10px] leading-[1.5] text-[#68766c]">
               Você é livre para escolher suas disciplinas e organizar seu tempo da maneira que preferir. Não é necessário limitar seu número de matérias.
             </p>
@@ -83,20 +84,4 @@ export default function LoginPage() {
       </section>
     </main>
   );
-}
-
-function BookIcon() {
-  return <svg className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 7v14m0-14C10.5 5.5 8.5 5 3 5v14c5.5 0 7.5.5 9 2m0-14c1.5-1.5 3.5-2 9-2v14c-5.5 0-7.5.5-9 2" /></svg>;
-}
-
-function ChatIcon() {
-  return <svg className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 11.5a7.5 7.5 0 0 1-8 7.5 8.5 8.5 0 0 1-4-.9L3 20l1.8-4.2A7 7 0 0 1 4 12c0-4.1 3.6-7.5 8-7.5s9 2.9 9 7Z" /></svg>;
-}
-
-function TrophyIcon() {
-  return <svg className="size-6 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 21h8m-4-4v4M7 4h10v5a5 5 0 0 1-10 0V4ZM7 7H4v2a4 4 0 0 0 4 4m9-6h3v2a4 4 0 0 1-4 4" /></svg>;
-}
-
-function ShieldIcon() {
-  return <svg className="mt-0.5 size-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" /><path d="m9 12 2 2 4-4" /></svg>;
 }

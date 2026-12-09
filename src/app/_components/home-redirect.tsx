@@ -29,5 +29,5 @@ export default function HomeRedirect() {
     };
   }, [router]);
 
-  return <div id="app" aria-busy="true" />;
+  return <div aria-busy="true" />;
 }

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { AppIcon } from "./app-icon";
 import {
   authenticate,
   homePathFor,
@@ -202,19 +203,7 @@ export default function LoginForm() {
       >
         E-mail
         <span className="flex h-12 items-center gap-2.5 rounded-[10px] border border-[#e4eae2] bg-[#f8faf7] px-[14px] text-[#718077] transition focus-within:border-green-600 focus-within:ring-2 focus-within:ring-green-100">
-          <svg
-            className="size-[18px] shrink-0"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <rect x="3" y="5" width="18" height="14" rx="2" />
-            <path d="m3 7 9 6 9-6" />
-          </svg>
+          <AppIcon name="mail" className="size-[18px] shrink-0" />
           <input
             id="email"
             type="email"
@@ -243,19 +232,7 @@ export default function LoginForm() {
       >
         Senha
         <span className="flex h-12 items-center gap-2.5 rounded-[10px] border border-[#e4eae2] bg-[#f8faf7] px-[14px] text-[#718077] transition focus-within:border-green-600 focus-within:ring-2 focus-within:ring-green-100">
-          <svg
-            className="size-[18px] shrink-0"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <rect x="4" y="10" width="16" height="11" rx="2" />
-            <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2" />
-          </svg>
+          <AppIcon name="lock" className="size-[18px] shrink-0" />
           <input
             id="password"
             type={isPasswordVisible ? "text" : "password"}
@@ -273,19 +250,7 @@ export default function LoginForm() {
             aria-pressed={isPasswordVisible}
             onClick={() => setIsPasswordVisible((visible) => !visible)}
           >
-            <svg
-              className="size-[18px]"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" />
-              <circle cx="12" cy="12" r="2.5" />
-            </svg>
+            <AppIcon name="eye" className="size-[18px]" />
           </button>
         </span>
         {errors.password && (
@@ -328,18 +293,7 @@ export default function LoginForm() {
         ) : (
           <>
             {isRegistering ? "Criar conta" : "Entrar"}
-            <svg
-              className="size-[18px]"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M5 12h14m-6-6 6 6-6 6" />
-            </svg>
+            <AppIcon name="arrow-right" className="size-[18px]" />
           </>
         )}
       </button>

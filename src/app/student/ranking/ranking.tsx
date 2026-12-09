@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { AppIcon } from "../../../components/app-icon";
 import { getCurrentUser } from "../../../state/auth-state";
 
 type Participant = {
@@ -170,7 +171,7 @@ export default function StudentRanking() {
       <main className="min-w-0 flex-1 overflow-auto px-8 py-[31px] [scrollbar-width:thin] max-[1100px]:px-6 max-[760px]:px-4 max-[640px]:px-3 max-[640px]:py-4">
         <header className="mb-5 flex flex-wrap items-center justify-between gap-4">
           <div><h1 className="text-[30px] leading-tight font-bold tracking-[-1px] max-[760px]:text-2xl">Constância que merece destaque.</h1><p className="mt-1.5 text-sm text-[#68766c] max-[760px]:text-xs">Cada sessão e cada questão contam. Celebre seu avanço, não só a posição.</p></div>
-          <button className="flex h-10 cursor-pointer items-center gap-2 rounded-[10px] bg-[#12a34a] px-4 text-xs font-semibold text-white hover:bg-[#078337]" type="button" onClick={() => setShowRules(true)}>ⓘ Ver regras de XP</button>
+          <button className="flex h-10 cursor-pointer items-center gap-2 rounded-[10px] bg-[#12a34a] px-4 text-xs font-semibold text-white hover:bg-[#078337]" type="button" onClick={() => setShowRules(true)}><AppIcon name="info" className="size-4" />Ver regras de XP</button>
         </header>
 
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -209,10 +210,10 @@ export default function StudentRanking() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[550px] border-collapse text-left text-xs">
                 <thead className="h-9 bg-[#f7faf7] text-[9px] uppercase text-[#68766c]"><tr><th className="w-[62px] px-2 font-normal">Pos.</th><th className="font-normal">Aluno</th><th className="w-[82px] font-normal">Sessões</th><th className="w-[105px] font-normal">Tempo total</th><th className="w-[96px] font-normal">XP</th><th className="w-[48px] font-normal">Var.</th></tr></thead>
-                <tbody>{pageRows.map((participant, index) => <tr className={`h-[70px] border-b border-[#e0e8df] last:border-b-0 ${participant.isCurrentUser ? "bg-[#dcfce7]" : ""}`} key={participant.name}><td className={`px-2 font-semibold ${participant.isCurrentUser ? "text-[#078337]" : "text-[#637168]"}`}>{String(firstRank + index).padStart(2, "0")}</td><td className="py-2 pr-3"><div>{participant.name}{participant.isCurrentUser ? " · Você" : ""}</div>{participant.isCurrentUser && <span className="mt-1 inline-flex whitespace-nowrap rounded-full bg-white px-2 py-1 text-[8px] font-semibold text-[#078337]">SUA POSIÇÃO</span>}</td><td>{participant.sessions}</td><td>{formatDuration(participant.minutes)}</td><td className="text-[#ed9100]">{formatNumber(participant.xp)}</td><td>{participant.change === 0 ? <span className="text-[#68766c]">—</span> : <span className={participant.change > 0 ? "text-[#078337]" : "text-[#68766c]"}>{participant.change > 0 ? "↑" : "↓"} {Math.abs(participant.change)}</span>}</td></tr>)}</tbody>
+                <tbody>{pageRows.map((participant, index) => <tr className={`h-[70px] border-b border-[#e0e8df] last:border-b-0 ${participant.isCurrentUser ? "bg-[#dcfce7]" : ""}`} key={participant.name}><td className={`px-2 font-semibold ${participant.isCurrentUser ? "text-[#078337]" : "text-[#637168]"}`}>{String(firstRank + index).padStart(2, "0")}</td><td className="py-2 pr-3"><div>{participant.name}{participant.isCurrentUser ? " · Você" : ""}</div>{participant.isCurrentUser && <span className="mt-1 inline-flex whitespace-nowrap rounded-full bg-white px-2 py-1 text-[8px] font-semibold text-[#078337]">SUA POSIÇÃO</span>}</td><td>{participant.sessions}</td><td>{formatDuration(participant.minutes)}</td><td className="text-[#ed9100]">{formatNumber(participant.xp)}</td><td>{participant.change === 0 ? <span className="text-[#68766c]">—</span> : <span className={`inline-flex items-center gap-1 ${participant.change > 0 ? "text-[#078337]" : "text-[#68766c]"}`}><AppIcon name={participant.change > 0 ? "arrow-up" : "arrow-down"} className="size-3" />{Math.abs(participant.change)}</span>}</td></tr>)}</tbody>
               </table>
             </div>
-            <footer className="mt-4 flex items-center justify-between gap-3 text-[10px] text-[#68766c]"><span>Exibindo {firstRank}–{Math.min(firstRank + pageRows.length - 1, ranking.length)} de {ranking.length} participantes</span><div className="flex gap-3"><button className="text-[#078337] disabled:cursor-default disabled:opacity-40" type="button" disabled={currentPage === 0} onClick={() => setCurrentPage((value) => value - 1)}>← Anterior</button><button className="text-[#078337] disabled:cursor-default disabled:opacity-40" type="button" disabled={currentPage >= pageCount - 1} onClick={() => setCurrentPage((value) => value + 1)}>Próxima página →</button></div></footer>
+            <footer className="mt-4 flex items-center justify-between gap-3 text-[10px] text-[#68766c]"><span>Exibindo {firstRank}–{Math.min(firstRank + pageRows.length - 1, ranking.length)} de {ranking.length} participantes</span><div className="flex gap-3"><button className="inline-flex items-center gap-1 text-[#078337] disabled:cursor-default disabled:opacity-40" type="button" disabled={currentPage === 0} onClick={() => setCurrentPage((value) => value - 1)}><AppIcon name="arrow-left" className="size-3.5" />Anterior</button><button className="inline-flex items-center gap-1 text-[#078337] disabled:cursor-default disabled:opacity-40" type="button" disabled={currentPage >= pageCount - 1} onClick={() => setCurrentPage((value) => value + 1)}>Próxima página<AppIcon name="arrow-right" className="size-3.5" /></button></div></footer>
           </section>
 
           <aside className="grid content-start gap-4">
@@ -225,7 +226,7 @@ export default function StudentRanking() {
 
       {showRules && <div className="fixed inset-0 z-30 grid place-items-center bg-black/40 p-4" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) setShowRules(false); }}>
         <section className="w-full max-w-md rounded-2xl border border-[#e0e8df] bg-white p-6 shadow-xl" role="dialog" aria-modal="true" aria-labelledby="xp-rules-title">
-          <div className="mb-4 flex items-start justify-between gap-4"><div><h2 id="xp-rules-title" className="text-lg font-semibold">Como ganhar XP</h2><p className="mt-1 text-xs text-[#68766c]">O aprendizado constante também merece reconhecimento.</p></div><button className="grid size-8 place-items-center rounded-lg text-[#68766c] hover:bg-[#f0f4ef]" type="button" onClick={() => setShowRules(false)} aria-label="Fechar">×</button></div>
+          <div className="mb-4 flex items-start justify-between gap-4"><div><h2 id="xp-rules-title" className="text-lg font-semibold">Como ganhar XP</h2><p className="mt-1 text-xs text-[#68766c]">O aprendizado constante também merece reconhecimento.</p></div><button className="grid size-8 place-items-center rounded-lg text-[#68766c] hover:bg-[#f0f4ef]" type="button" onClick={() => setShowRules(false)} aria-label="Fechar"><AppIcon name="close" className="size-4" /></button></div>
           <RuleDetails />
           <button className="mt-6 h-10 w-full rounded-[10px] bg-[#12a34a] text-xs font-semibold text-white" type="button" onClick={() => setShowRules(false)}>Entendi</button>
         </section>

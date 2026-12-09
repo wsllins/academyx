@@ -13,6 +13,28 @@ body {
 	display: none;
 }
 
+.brand-logo-mark {
+	display: none;
+	width: 52px;
+	height: 30px;
+	flex-shrink: 0;
+	overflow: hidden;
+}
+
+.brand-logo-mark img {
+	width: 52px;
+	height: 30px;
+	max-width: none;
+	object-fit: cover;
+	object-position: left;
+}
+
+@media (max-width: 640px) {
+	.brand-logo-mark {
+		display: inline-block;
+	}
+}
+
 #app[data-theme="dark"] .brand-logo-light {
 	display: none;
 }
@@ -38,6 +60,9 @@ body {
 	background-color: var(--ax-canvas);
 	color: var(--ax-text);
 }
+html#app[data-theme="dark"] body {
+	background-color: var(--ax-canvas);
+}
 
 /* Adapta fundos Tailwind claros para o tema escuro nas páginas e componentes compartilhados. */
 #app[data-theme="dark"] [class*="bg-[#f7faf7]"] {
@@ -47,6 +72,9 @@ body {
 	background-color: var(--ax-input);
 }
 #app[data-theme="dark"] > main[class*="bg-[#f8faf7]"] {
+	background-color: var(--ax-canvas);
+}
+html#app[data-theme="dark"] body > main[class*="bg-[#f8faf7]"] {
 	background-color: var(--ax-canvas);
 }
 #app[data-theme="dark"] [class*="bg-[#f0f4ef]"] {
@@ -156,6 +184,9 @@ body {
 #app[data-theme="dark"] [class*="hover:bg-green-700"]:hover,
 #app[data-theme="dark"] [class*="hover:bg-[#078337]"]:hover {
 	background-color: #7c3aed;
+}
+#app[data-theme="dark"] [class*="hover:bg-[#f3f6f3]"]:hover {
+	background-color: var(--ax-surface);
 }
 #app[data-theme="dark"] [class*="hover:text-green-800"]:hover {
 	color: var(--ax-violet-light);

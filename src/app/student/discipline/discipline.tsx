@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { AppIcon } from "../../../components/app-icon";
 import DisciplineGrid from "./discipline-grid";
 
 const topicItems = [
@@ -34,7 +35,7 @@ export default function StudentDiscipline() {
             </div>
 
             <label className="relative block w-full">
-              <span className="absolute inset-y-0 left-4 flex items-center text-[#68766c]" aria-hidden="true">⌕</span>
+              <span className="absolute inset-y-0 left-4 flex items-center text-[#68766c]" aria-hidden="true"><AppIcon name="search" className="size-4" /></span>
               <input className="w-full rounded-2xl border border-[#e0e8df] bg-[#f8faf7] py-3 pl-11 pr-4 text-xs text-[#19241c] placeholder:text-[#9ca3af] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 discipline-dark:border-[var(--ax-border)]! discipline-dark:bg-[var(--ax-input)]! discipline-dark:text-[var(--ax-text)]!" type="search" placeholder="Buscar nas minhas disciplinas..." aria-label="Buscar nas minhas disciplinas" value={search} onChange={(event) => setSearch(event.target.value)} />
             </label>
 
@@ -60,10 +61,10 @@ export default function StudentDiscipline() {
                     {topicItems.map(({ title, detail, status }, index) => (
                       <div className="flex items-center justify-between gap-4 py-4" key={title}>
                         <div className="flex min-w-0 items-center gap-3">
-                          <span className="grid size-6 shrink-0 place-items-center text-[#12a34a]" aria-hidden="true">{index === 0 ? "✓" : index === 1 ? "▶" : index === 2 ? "▤" : "☷"}</span>
+                          <AppIcon name={index === 0 ? "check" : index === 1 ? "play" : index === 2 ? "file-text" : "grid"} className="size-6 shrink-0 text-[#12a34a]" />
                           <div className="min-w-0"><h3 className="truncate text-sm font-bold">{title}</h3><p className="mt-0.5 text-[#748078] discipline-dark:text-[var(--ax-muted)]!">{detail}</p></div>
                         </div>
-                        <button className="shrink-0 cursor-pointer font-bold text-[#12a34a] hover:text-[#078337] discipline-dark:text-[var(--ax-violet-light)]!" type="button">{status} →</button>
+                        <button className="inline-flex shrink-0 cursor-pointer items-center gap-1 font-bold text-[#12a34a] hover:text-[#078337] discipline-dark:text-[var(--ax-violet-light)]!" type="button">{status}<AppIcon name="arrow-right" className="size-3.5" /></button>
                       </div>
                     ))}
                   </div>
@@ -79,10 +80,10 @@ export default function StudentDiscipline() {
 
               <aside className="min-w-0 space-y-6">
                 <section className="space-y-4 rounded-2xl border border-[#d3f5df] bg-[#e8faf0] p-6 discipline-dark:border-[var(--ax-border)]! discipline-dark:bg-[var(--ax-violet-soft)]!">
-                  <div className="flex items-center gap-2 text-[#078337] discipline-dark:text-[var(--ax-violet-light)]!"><span aria-hidden="true">◷</span><h3 className="text-base font-semibold">Hora de avançar</h3></div>
+                  <div className="flex items-center gap-2 text-[#078337] discipline-dark:text-[var(--ax-violet-light)]!"><AppIcon name="clock" className="size-4" /><h3 className="text-base font-semibold">Hora de avançar</h3></div>
                   <p className="text-xs leading-relaxed text-[#536259] discipline-dark:text-[var(--ax-muted)]!">Registre uma sessão em Matemática e acompanhe seu tempo de estudo.</p>
                   <div className="py-0.5 text-3xl font-extrabold tracking-tight">00:00</div>
-                  <Link className="inline-flex items-center gap-2.5 rounded-[13px] bg-[#12a34a] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#078337] discipline-dark:bg-[var(--ax-violet)]!" href="/student/focus"><span aria-hidden="true">▶</span> Iniciar sessão de estudo</Link>
+                  <Link className="inline-flex items-center gap-2.5 rounded-[13px] bg-[#12a34a] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#078337] discipline-dark:bg-[var(--ax-violet)]!" href="/student/focus"><AppIcon name="play" className="size-4" />Iniciar sessão de estudo</Link>
                   <p className="pt-0.5 text-[10px] text-[#68766c] discipline-dark:text-[var(--ax-muted)]!">+10 XP a cada 10 min · Até 40 XP por sessão</p>
                 </section>
                 <section className="space-y-5 rounded-2xl border border-[#e0e8df] bg-white p-6 shadow-sm discipline-dark:border-[var(--ax-border)]! discipline-dark:bg-[var(--ax-panel)]!">

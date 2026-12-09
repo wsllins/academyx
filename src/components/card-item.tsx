@@ -1,3 +1,4 @@
+import { AppIcon } from "./app-icon";
 import type { ReactNode } from "react";
 
 export type DisciplineCard = {
@@ -82,7 +83,7 @@ export function CardItem({
           type="button"
           onClick={() => onAction?.(discipline)}
         >
-          {discipline.actionText} <span aria-hidden="true">→</span>
+          {discipline.actionText} <AppIcon name="arrow-right" className="size-4" />
         </button>
       </div>
     </article>
