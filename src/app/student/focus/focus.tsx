@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import StudentShell from "../student-shell";
 
 const subjects = [
   { name: "Matemática", teacher: "Helena Lima" },
@@ -310,8 +309,7 @@ export default function StudentFocus() {
   const weekMinutes = weekSessions.reduce((total, session) => total + session.minutes, 0);
 
   return (
-    <StudentShell activePage="focus" pageLabel="Foco">
-      <main className="min-w-0 flex-1 overflow-auto px-8 py-[27px] [scrollbar-width:thin] max-[1100px]:px-6 max-[760px]:px-4 max-[640px]:px-3 max-[640px]:py-4">
+    <main className="min-w-0 flex-1 overflow-auto px-8 py-[27px] [scrollbar-width:thin] max-[1100px]:px-6 max-[760px]:px-4 max-[640px]:px-3 max-[640px]:py-4">
         <header className="mb-[20px]">
           <h1 className="text-[30px] leading-[1.2] font-bold tracking-[-1px] max-[760px]:text-[24px]">Foco no que faz você avançar.</h1>
           <p className="mt-1.5 text-sm text-[#68766c] max-[760px]:text-xs">Dê tempo ao seu aprendizado e mantenha seu estudo em dia.</p>
@@ -414,7 +412,6 @@ export default function StudentFocus() {
           </aside>
         </div>
         <footer className="mt-4 pb-2 text-[10px] text-[#68766c]">Somente disciplinas vinculadas ao seu cadastro</footer>
-      </main>
-    </StudentShell>
+    </main>
   );
 }

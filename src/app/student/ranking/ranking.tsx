@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import StudentShell from "../student-shell";
 import { getCurrentUser } from "../../../state/auth-state";
 
 type Participant = {
@@ -167,7 +166,7 @@ export default function StudentRanking() {
   ];
 
   return (
-    <StudentShell activePage="ranking" pageLabel="Ranking">
+    <>
       <main className="min-w-0 flex-1 overflow-auto px-8 py-[31px] [scrollbar-width:thin] max-[1100px]:px-6 max-[760px]:px-4 max-[640px]:px-3 max-[640px]:py-4">
         <header className="mb-5 flex flex-wrap items-center justify-between gap-4">
           <div><h1 className="text-[30px] leading-tight font-bold tracking-[-1px] max-[760px]:text-2xl">Constância que merece destaque.</h1><p className="mt-1.5 text-sm text-[#68766c] max-[760px]:text-xs">Cada sessão e cada questão contam. Celebre seu avanço, não só a posição.</p></div>
@@ -231,6 +230,6 @@ export default function StudentRanking() {
           <button className="mt-6 h-10 w-full rounded-[10px] bg-[#12a34a] text-xs font-semibold text-white" type="button" onClick={() => setShowRules(false)}>Entendi</button>
         </section>
       </div>}
-    </StudentShell>
+    </>
   );
 }

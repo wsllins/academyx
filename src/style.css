@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+html,
+body {
+	min-height: 100%;
+	background-color: #f7faf7;
+}
+
 /* Variante Tailwind para aplicar cores escuras somente dentro de Disciplinas. */
 @custom-variant discipline-dark (&:is(#app[data-theme="dark"] .student-discipline-page, #app[data-theme="dark"] .student-discipline-page *));
 

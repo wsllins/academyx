@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useState } from "react";
 import DisciplineGrid from "./discipline-grid";
-import StudentShell from "../student-shell";
 
 const topicItems = [
   { title: "Introdução às funções quadráticas", detail: "Texto · 8 min", status: "Concluído" },
@@ -18,8 +17,7 @@ export default function StudentDiscipline() {
   const [search, setSearch] = useState("");
 
   return (
-    <StudentShell activePage="discipline" pageLabel="Disciplinas">
-      <div className="student-discipline-page min-w-0 flex-1 overflow-auto">
+    <div className="student-discipline-page min-w-0 flex-1 overflow-auto">
         <main className="min-w-0 px-8 py-[31px] [scrollbar-width:thin] max-[1100px]:px-6 max-[760px]:px-4 max-[760px]:py-[22px] max-[640px]:px-3 max-[640px]:py-4">
           <div className="w-full space-y-6">
             <header className="space-y-1">
@@ -99,7 +97,6 @@ export default function StudentDiscipline() {
             <footer className="pb-6 pt-4 text-xs text-[#748078] discipline-dark:text-[var(--ax-muted)]!">Exibindo somente disciplinas vinculadas ao seu cadastro · Atualizado em 03 out., às 14:30</footer>
           </div>
         </main>
-      </div>
-    </StudentShell>
+    </div>
   );
 }

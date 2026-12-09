@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import StudentShell from "../student-shell";
 
 type Period = "day" | "week" | "month" | "semester" | "total" | "custom";
 
@@ -143,8 +142,7 @@ export default function StudentDashboard() {
   };
 
   return (
-    <StudentShell activePage="dashboard" pageLabel="Dashboard">
-      <main className="min-w-0 flex-1 overflow-auto px-8 py-[31px] [scrollbar-width:thin] max-[1100px]:px-6 max-[760px]:px-4 max-[760px]:py-[22px] max-[640px]:px-3 max-[640px]:py-4">
+    <main className="min-w-0 flex-1 overflow-auto px-8 py-[31px] [scrollbar-width:thin] max-[1100px]:px-6 max-[760px]:px-4 max-[760px]:py-[22px] max-[640px]:px-3 max-[640px]:py-4">
         <div className="mb-[22px] flex items-center justify-between gap-5 max-[760px]:flex-col max-[760px]:items-start max-[760px]:gap-[14px]">
           <div>
             <h1 className="text-[30px] leading-[1.25] font-bold tracking-[-1.1px] max-[1100px]:text-[26px] max-[760px]:text-[23px]">Seu esforço, seu próximo avanço.</h1>
@@ -270,7 +268,6 @@ export default function StudentDashboard() {
             <div className="mt-5 grid gap-4">{questionAccuracy.map(({ subject, correct, accuracy }) => <div className="grid grid-cols-[minmax(100px,150px)_minmax(0,1fr)_auto] items-center gap-4 max-[400px]:grid-cols-[minmax(0,1fr)_auto] max-[400px]:gap-x-3 max-[400px]:gap-y-2" key={subject}><strong className="text-[11px]">{subject}</strong><div className="h-2 overflow-hidden rounded-full bg-[#f0f4ef] max-[400px]:col-span-2 max-[400px]:row-start-2"><div className="h-full rounded-full bg-[#12a34a]" style={{ width: `${accuracy}%` }} role="progressbar" aria-label={`${subject}: ${accuracy}% de acertos`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={accuracy} /></div><span className="whitespace-nowrap text-right text-[10px] text-[#68766c]">{correct} <strong className="ml-1 text-[#078337]">{accuracy}%</strong></span></div>)}</div>
           </section>
         </div>
-      </main>
-    </StudentShell>
+    </main>
   );
 }
